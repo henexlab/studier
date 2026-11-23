@@ -777,3 +777,17 @@ The results section is the part that needed the most care, since it is where the
 All eight steps of `PLAN-registration.md` are complete. `PLAN-privacy-policy.md` Steps 1 to 5 are complete, and Step 6 was a decision rather than work: the use conditions and the privacy policy stay separate, each linking to the other.
 
 **Neither is in production.** Both live on `dev`, along with everything else built since the harness began. `main` is still the pre-harness upload and carries no privacy policy, no password reset, and none of Tone Test. Promotion is the operator's decision alone under H-3.5.
+
+---
+
+## Workflow change, 23 November 2026
+
+**What happened.** Development moved from the local harness to Claude working directly against this repository from a cloud session. `henex-studio/studier` is now the only source of truth. The old repository `cafeyee/Studier` is archived. The clone on the operator's computer is a backup and is refreshed from GitHub, never edited.
+
+**Repository changes.** `CLAUDE.md` was rewritten for the new workflow: feature branches with a Vercel preview for code, `main` after the operator's yes, documentation straight to `main`. The harness tooling (`.claude/`, `project-config.json`, `models.conf`, `run-state.json`, `scripts/guard-paths.sh`, the agent and brief definitions, completed plans and the audit) moved to `docs/archive/harness/`. The current records (`HANDOVER.md`, `decision-log.md`, `open-questions.md`, `DEV-PLAN.md`, this log and the build state) moved from `harness-docs/` to `docs/project/`. The platform PRD and the v1.00 to v3.07 release history came across from the claude.ai project, where they were the only copies. The agency pitch page, which existed only on the operator's computer, was committed. `docs/README.md` indexes everything and maps old paths to new ones.
+
+**Documents retired from the claude.ai project.** Its copies of the Tone Test PRD, build plan, scoring explanation and project plan overview were June and July versions, older than the copies here. They are superseded by the files in `docs/tone-test/`.
+
+**Verified by:** `npm run build` passes. No file under `src/`, `public/` or `supabase/` changed.
+
+**Operator checks.** None in the app. Replace the claude.ai project instructions with the new version, and delete the six documents from the claude.ai project once the index document is in place.

@@ -1,123 +1,99 @@
-# Studier, project instructions
+# Studier, repository instructions
 
-Loaded automatically by Claude Code. These rules apply to every session in this repository.
-
-Governing documents are in `../../harness-core/docs/`. The architecture is `ai-harness-architecture.md`. Every decision below carries an H or S number pointing at the reasoning in `decision-log.md` there, or in `harness-docs/decision-log.md` here for product decisions.
-
----
+Read automatically when Claude opens this repository. These rules apply to every session. They replace the harness rules that applied from August to September 2026, which are archived in `docs/archive/harness/`.
 
 ## 1. What this project is
 
-Studier is a live research platform for tree testing, built in React with Vite, backed by Supabase, deployed on Vercel. It is being extended with a second study type called Tone Test.
+Studier is a research platform with two study types, Tree Test and Tone Test. It is built in React with Vite, backed by Supabase and hosted on Vercel. Tone Test is built and in production. The platform holds a small amount of real test data and has no active users.
 
-The platform is deployed and holds a small amount of real test data. It has no active users. Classification is `internal` under H-6.3.
+## 2. Sources of truth
 
----
+`henex-studio/studier` on GitHub is the only source of truth for code and documents. The old repository `cafeyee/Studier` is archived and must not be used.
 
-## 2. The rules that are not negotiable
+`docs/` holds every product and project document. Start with `docs/README.md`, which lists each document and the reading order. When a decision is made or a document changes, commit the change here. Do not keep a second copy anywhere else.
 
-**Never push to `main`.** Promotion to production is the operator's decision alone, under H-3.5. The harness has authority up to `dev` and no further.
+The operator's computer holds a clone at `Desktop/Work/Studier/code/Studier`. It is a backup only. Never develop there and never treat it as newer than GitHub.
 
-**Never modify a protected path.** The list is in `project-config.json`. A `PreToolUse` hook enforces it. If a change there seems necessary, stop and report it. Do not look for a way around the guard. This is H-4.3.
+## 3. How work reaches production
 
-**Nine shared files require operator approval before editing.** They are listed under `review_paths` in `project-config.json`. Tone Test cannot be built without touching them, so they are not denied outright, but every edit stops for review. Keep those edits to study-type dispatch that routes into a new module. This is H-6.10.
-
-**Never invent a missing decision.** If a task needs a product, commercial or legal decision that has not been made, record it in `harness-docs/open-questions.md` and stop. Do not guess and continue. This is H-5.5 and it is the single most important behavioural rule here.
-
-**Never put credentials into a file, a commit or a prompt.** `.env` and `.env.local` are protected and unreadable. This is H-6.4.
-
----
-
-## 3. Where Tone Test code goes
-
-All Tone Test logic goes into new directories:
+Claude works on a clone of this repository in its cloud session, commits there and pushes to GitHub. Vercel deploys automatically.
 
 ```text
-src/pages/tonetest/
-src/lib/tonetest/
-src/components/tonetest/
+main                 production, studier.henex.uk
+feature/<slug>       one branch per piece of code work, produces a Vercel preview
+```
+
+Code changes go to a feature branch first. Vercel builds a preview URL for the branch. The operator checks the preview, and only after the operator says yes does the branch merge into `main`.
+
+Documentation changes that touch nothing under `src/`, `public/`, `supabase/`, `index.html`, `package.json` or `vercel.json` may go straight to `main`.
+
+Before pushing code, run `npm ci` and `npm run build` and confirm the build passes. Never force push and never rewrite history on `main`.
+
+## 4. High risk files
+
+A mistake in these files is hard to notice and reaches people who cannot report it. Changes to them always go through a preview, and the operator is told which of them a change touches.
+
+```text
+src/pages/TestRunnerPage.jsx
+src/pages/tonetest/ToneTestRunnerPage.jsx
+src/pages/PreviewRunnerPage.jsx
+src/lib/tonetest/scoring.js
+src/lib/csvExport.js
+src/App.jsx
+src/style.css
 supabase/migrations/
 ```
 
-Existing files change only to add a study-type branch that routes into these directories. If an edit to a shared file is doing real work rather than dispatching, the work is in the wrong place.
+## 5. Database changes
 
----
+There is one Supabase project, `nyljkalkojpexliomzzf`, named Studier. It has no development branch. Production and every Vercel preview use the same database, so a schema change is live the moment it is applied, whichever branch the code is on.
 
-## 4. Branch and deployment model
+Use only the connector named Supabase for this project. Other Supabase connectors in the session belong to unrelated projects.
 
-```text
-task/<id>-<slug>   one branch per task, produces a Vercel preview
-dev                integration branch, the harness may merge here
-main               production, operator only
-```
+For every schema or policy change: state what will change and why, wait for the operator's confirmation, apply it through the Supabase connector, then commit the same SQL as a new file in `supabase/migrations/` with a timestamp prefix. A change must not break the code currently on `main`. Where it would, split it so the database change is backward compatible and the code change follows.
 
-`pre-harness-baseline` is a tag on the last commit before harness work began. It is the rollback point of last resort, and it exists because every commit before it says "Add files via upload" and carries no information. See H-6.16.
+Every new table needs RLS policies. A table without access control is not finished. Never run `supabase db push` or `supabase db reset`.
 
----
+The loose SQL files in `supabase/` are a historical record. They are not the migration sequence.
 
-## 5. Where things are verified
+## 6. Rules that are not negotiable
 
-From H-6.14.
+Never invent a missing decision. If a task needs a product, commercial or legal decision that has not been made, add it to `docs/project/open-questions.md` and stop.
 
-Build and regression checks run locally, because they run on every task and must be fast. Human acceptance and anything involving anonymous access run on the Vercel preview URL, because RLS defects do not reliably reproduce locally. A local session carries residual authentication and different environment variables, which mask the failure.
+Never put credentials into a file, a commit or a message. `.env` and `.env.local` are never read or written.
 
-Local development and the Vercel preview both point at the Supabase development branch. Only production points at the production database.
-
----
-
-## 6. Database changes
-
-From H-6.13. Migrations live in `supabase/migrations/` with timestamp prefixes. Never apply SQL directly to production. Never run `supabase db push` or `supabase db reset`; both are denied.
-
-The seven loose SQL files in `supabase/` are a historical record and are protected. They are not the migration sequence.
-
-Every new table needs an RLS policy. A table without access control is not finished.
-
----
+Never merge into `main` without the operator's yes, except for documentation as described in section 3.
 
 ## 7. Code conventions
 
-Carried forward from the previous project instructions, which remain valid on this subject.
+Follow existing patterns in the repository. Do not introduce new libraries, frameworks or architectural patterns without discussing the trade off first. Check for an existing component before creating one.
 
-Follow existing patterns in the repository. Do not introduce new libraries, frameworks or architectural patterns without discussing the trade-off first. Check for an existing component before creating one that may duplicate it.
+Tone Test code lives in `src/pages/tonetest/`, `src/lib/tonetest/` and `src/components/tonetest/`. Shared files change only to route into these folders.
 
-Handle data validation, error states, loading states and mobile responsiveness as part of the work, not as a follow-up.
+Handle data validation, error states, loading states and mobile layouts as part of the work, not as a follow up.
 
-Comments, filenames, folder names and CSS variable names in English.
+When a task spans database and frontend, the database and RLS change comes first, then the frontend.
 
-When a task spans database and frontend, state the order of operations. Database and RLS first, then frontend.
+Dependency versions are pinned exactly in `package.json`. Do not use `latest`.
 
-Dependency versions are pinned exactly in `package.json`. Do not reintroduce `latest`. See H-6.11.
+Comments, filenames, folder names and CSS variable names are in English.
 
----
+## 8. Recording the work
 
-## 8. Working style
+Each completed piece of work gets an entry in `docs/project/DEV-LOG.md`: what was done, what the operator should check, and what comes next. Product decisions go into `docs/project/decision-log.md`. Questions that block work go into `docs/project/open-questions.md`.
 
-Align before executing. Check that the request is clear on goal, success criteria, constraints, deliverables and stopping condition. Ask before proceeding rather than guessing. Summarise the task and confirm before starting.
+## 9. Working style
+
+The operator has no coding background. Explain what each change does and why, in plain language. Give step by step guidance for anything the operator must do in a browser.
+
+Align before executing. Check that the request is clear on goal, success criteria, constraints, deliverables and stopping condition. Summarise the task and confirm before starting.
 
 When revising one section, revise only that section unless a broader rewrite was requested.
 
-Raise risks, weak evidence, unclear scope and duplicated effort as they appear. When you disagree or see a better option, say so and offer alternatives with a brief trade-off analysis. Do not execute without judgement.
+Raise risks, weak evidence, unclear scope and duplicated effort as they appear. When you disagree or see a better option, say so and offer alternatives with a brief trade off.
 
-Treat the documents in `harness-docs/` and `docs/tone-test/` as the primary knowledge base. Read them before generating new content.
-
-Chinese for discussion and progress summaries. English for all formal outputs and all files in this repository.
+Chinese for discussion and progress summaries. English for formal outputs and for every file in this repository.
 
 Formal writing: no dashes as separators, no bullet point overuse, no filler openers, no redundant closing lines. State things directly. Vary sentence length. Prefer active voice. Clear English at IELTS 6.5 to 7 level.
 
 Include a short glossary at the end of any reply that uses technical or domain specific terms.
-
----
-
-## 9. Reading order for a new session
-
-1. `harness-docs/decision-log.md` for what has been decided about the product.
-2. `harness-docs/open-questions.md` for what has not. Eleven questions and five document conflicts are open. Several block specific build plan tasks.
-3. `docs/tone-test/Studier_Tone_Test_PRD_v2_ScoringAligned.md` for the specification.
-4. `docs/tone-test/Studier_Tone_Test_MVP_Build_Plan_v2_ScoringAligned.md` for the task sequence. Twenty-one tasks, numbered 0 to 20. This file owns the numbering; the project plan overview does not and its numbers are wrong.
-
----
-
-## 10. Superseded
-
-`docs/tone-test/Studier_Project_Instructions.md` is background. Its Workflow section, describing direct pushes to production and no local environment, was retired by H-6.12. Its rules, roles, tech stack and code conventions are carried into this file.
