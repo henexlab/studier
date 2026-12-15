@@ -33,6 +33,7 @@ VITE_SUPABASE_ANON_KEY
 10. Deploy.
 
 ## Notes
+1.Test.
 
 No public sign up is included. Create users manually in Supabase Auth.
 
