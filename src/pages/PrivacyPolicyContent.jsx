@@ -9,8 +9,12 @@ import React from "react";
 //
 // The version below is stamped against an account at sign-up, so it stays
 // possible to tell which wording a person agreed to after the policy is
-// revised. RegisterPage passes it into the sign-up metadata, and the
-// handle_new_user database trigger writes it to profiles.privacy_version.
+// revised. RegisterPage passes it into the sign-up details, and the
+// complete_signup database function writes it to profiles.privacy_version.
+//
+// Bumped 19 December 2026: the database and sign-in moved from Supabase to
+// Neon. The data still sits in Sydney, Australia, but the named service
+// provider changed, so the version string moves with it.
 //
 // Bumped 9 September 2026: Microsoft Clarity was added to every page, so
 // there is a fifth service provider, it holds data in the United States,
@@ -34,7 +38,7 @@ import React from "react";
 // which stopped being true the moment the account page grew a delete
 // button. Existing accounts keep whichever version string they already
 // have; there is no re-consent flow, and none was asked for.
-export const PRIVACY_POLICY_VERSION = "2026-09-09";
+export const PRIVACY_POLICY_VERSION = "2026-12-19";
 
 export default function PrivacyPolicyContent() {
   return (
@@ -178,7 +182,7 @@ export default function PrivacyPolicyContent() {
       <p>Studier uses five service providers.</p>
       <ol>
         <li>
-          <strong>Supabase</strong> stores the database and handles sign-in. Your information
+          <strong>Neon</strong> stores the database and handles sign-in. Your information
           is held on servers in Sydney, Australia.
         </li>
         <li>

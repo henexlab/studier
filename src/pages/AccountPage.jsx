@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import AdminShell from "../components/AdminShell";
-import { supabase } from "../lib/supabase";
+import { deleteSignInAccount, supabase } from "../lib/supabase";
 
 // PLAN-account-deletion.md Step 3. Counts are read, not guessed, so the
 // warning names what is actually about to be destroyed rather than a
@@ -119,6 +119,12 @@ export default function AccountPage({ profile, onUpdated }) {
       setDeleteError(error.message);
       return;
     }
+
+    // delete_my_account removes the studies, responses and profile. The
+    // sign-in account lives in Neon Auth, which the database cannot touch,
+    // so it is deleted here. If that step fails the data is already gone
+    // and the empty account can be removed by hand later.
+    await deleteSignInAccount();
 
     setDeleted(true);
     await supabase.auth.signOut();

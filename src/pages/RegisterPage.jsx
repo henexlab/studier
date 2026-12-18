@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { supabase, supabaseReady } from "../lib/supabase";
+import { MIN_PASSWORD_LENGTH, supabase, supabaseReady } from "../lib/supabase";
+import EmailCodeForm from "../components/EmailCodeForm";
 import { CONSENT_VERSION, hasLocalConsent } from "./ConsentPage";
 import { PRIVACY_POLICY_VERSION } from "./PrivacyPolicyPage";
 import Hero from "../components/Hero";
@@ -14,6 +15,12 @@ function navigateTo(path) {
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
+// Since the move to Neon (December 2026) the sign-up details below are kept
+// on this device until the emailed code is entered, then handed to the
+// complete_signup database function, which enforces the invite code and
+// writes the profile (see src/lib/supabase.js). The rest of this note
+// describes the Supabase arrangement it replaced.
+//
 // Registration Step 5. The invite code stays, but the account is now
 // created by supabase.auth.signUp alone, with the invite code, display
 // name and consent version carried in as sign-up metadata rather than
@@ -65,8 +72,8 @@ export default function RegisterPage() {
       return;
     }
 
-    if (!password || password.length < 6) {
-      setMessage("Password must be at least 6 characters.");
+    if (!password || password.length < MIN_PASSWORD_LENGTH) {
+      setMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
       return;
     }
 
@@ -151,10 +158,7 @@ export default function RegisterPage() {
           <section className="card hero-card">
             <Hero />
             <h1>Check your email</h1>
-            <p>
-              We sent a confirmation link to {checkEmailFor}. Open it to finish creating your
-              account, then come back here to sign in.
-            </p>
+            <EmailCodeForm email={checkEmailFor} onVerified={() => navigateTo("/admin")} />
             <p className="auth-switch-text">
               <a href="/login">Back to sign in</a>
             </p>

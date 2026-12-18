@@ -418,3 +418,17 @@ Recorded partly because this file was written to four times on 7 September while
 **Privacy policy.** Version 2026-09-09. A fifth service provider, holding data in the United States. Account holders and participants are each told, in their own section, what is recorded and that all text is masked before it is sent. Clarity does not receive the participant identifier and cannot connect what it sees to any account.
 
 **Outstanding, for the operator.** The policy's own Changes section says a change affecting what is done with your information brings a fresh request to agree. Adding a third party recorder is that kind of change. There is no re-consent flow, and the accounts affected can be counted on one hand, so this is a decision to make rather than a mechanism to build. Recorded here so it is not lost.
+
+### S-9.10 Database and sign-in move from Supabase to Neon
+**Status:** Active
+**Decided:** 19 December 2026, by Cafe.
+
+**Decision.** Studier's database and sign-in move from Supabase to Neon, region Sydney (ap-southeast-2), so the data stays in Australia. Cafe's Supabase free plan allows two active projects and pauses idle ones; four apps share it. Neon was Cafe's pick over Cloudflare D1. Every existing account and all tests and responses are copied across; existing accounts reset their password on Neon through "Forgot password". The Supabase project is kept untouched for rollback until Cafe decides otherwise.
+
+**What changed in the app.** `src/lib/supabase.js` keeps its name and its `supabase` export and now runs on `@neon/neon-js`. Table reads, writes and RPC calls are unchanged. Neon Auth confirms an email with a six-digit code rather than a link, so registration, the unconfirmed sign-in and password reset now ask for a code, and ResetPasswordPage is gone. Sign-in requests go through `api/neon-auth-proxy.js` on Studier's own domain, because Safari drops a sign-in cookie set by another site. The minimum password length is 8, which is Neon's.
+
+**What changed in the database.** Migration 023 is the whole schema rebuilt for Neon. Users live in `neon_auth.user`. The signed-out role is `anonymous` instead of `anon`. The `handle_new_user` trigger cannot exist on Neon's managed user table, so `complete_signup` does the same job (consume the invite, set the role from it, record the consent and privacy versions) when the app first signs the new account in. Policies, grants and functions otherwise mirror Supabase.
+
+**Email.** Codes are sent through Resend from no-reply@mail.henex.uk, the one sender shared by all of Cafe's apps, by `api/neon-auth-email.js`, which Neon calls with a signed request.
+
+**Privacy policy.** Version 2026-12-19. The storage line names Neon instead of Supabase; the data is still held in Sydney.

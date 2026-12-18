@@ -10,7 +10,7 @@ change it in both, and move the version string in both.
 This document is the version of record. It says what is true now. What
 changed, when and why belongs in harness-docs/decision-log.md, not here. -->
 
-**Version 2026-09-09**
+**Version 2026-12-19**
 
 This policy covers two groups. **Account holders** create and run tests.
 **Participants** answer them, without an account and without being
@@ -130,7 +130,7 @@ our behalf in order to run Studier.
 
 Studier uses five service providers.
 
-1. **Supabase** stores the database and handles sign-in. Your information
+1. **Neon** stores the database and handles sign-in. Your information
    is held on servers in Sydney, Australia.
 2. **Vercel** hosts and delivers the app itself.
 3. **Resend** sends the confirmation and password reset emails for

@@ -3,7 +3,6 @@ import { supabase, supabaseReady } from "./lib/supabase";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
-import ResetPasswordPage from "./pages/ResetPasswordPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import StudyListPage from "./pages/StudyListPage";
 import StudyBuilderPage from "./pages/StudyBuilderPage";
@@ -159,17 +158,11 @@ export default function App() {
       <main className="container narrow">
         <section className="card">
           <h1>Configuration needed</h1>
-          <p>Supabase environment variables are missing.</p>
+          <p>Database environment variables are missing.</p>
         </section>
       </main>
     );
   }
-
-  // Overrides every other route. A recovery session must set a new
-  // password before anything else happens; there is no link out of this
-  // screen back into the app, because the whole point of a recovery link
-  // is that the account holder does not currently have a working password.
-  if (isRecoverySession) return <ResetPasswordPage />;
 
   // Readable by anyone, signed in or not, and before consent. Somebody
   // deciding whether to register needs to read it before they have an
@@ -191,7 +184,9 @@ export default function App() {
   // Reachable without a consent check: someone locked out of their account
   // already has one, and already consented when they registered it.
   if (first === "forgot-password") return <ForgotPasswordPage />;
-  if (first === "reset-password") return <ResetPasswordPage />;
+  // Old reset links from before the move to Neon land here; the reset now
+  // works with an emailed code on the same page as "forgot password".
+  if (first === "reset-password") return <ForgotPasswordPage />;
 
   const firstAppLoad = !authChecked || (session?.user && !profileChecked && !profile);
 

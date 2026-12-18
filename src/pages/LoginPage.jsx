@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { supabase, supabaseReady } from "../lib/supabase";
 import Hero from "../components/Hero";
+import EmailCodeForm from "../components/EmailCodeForm";
 import PrivacyPolicyModal from "../components/PrivacyPolicyModal";
 
 function navigateTo(path) {
@@ -14,6 +15,7 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [confirmEmailFor, setConfirmEmailFor] = useState("");
 
   const registered = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
@@ -25,7 +27,7 @@ export default function LoginPage() {
     setMessage("");
 
     if (!supabaseReady) {
-      setMessage("Supabase is not configured.");
+      setMessage("The database connection is not configured.");
       return;
     }
 
@@ -47,8 +49,10 @@ export default function LoginPage() {
       // Supabase's own wording ("Email not confirmed") is accurate but easy
       // to misread as a typo error. Naming the actual cause, and where to
       // go to resolve it, matches fevnote's describeAuthError.
-      if (error.message?.toLowerCase().includes("email not confirmed")) {
-        setMessage("This account has not been confirmed yet. Check your email for the confirmation link.");
+      // Neon Auth emails a fresh confirmation code when an unconfirmed
+      // account tries to sign in, so the code form can open straight away.
+      if (error.code === "EMAIL_NOT_VERIFIED") {
+        setConfirmEmailFor(email.trim());
       } else {
         setMessage(error.message);
       }
@@ -56,6 +60,25 @@ export default function LoginPage() {
     }
 
     navigateTo("/admin");
+  }
+
+  if (confirmEmailFor) {
+    return (
+      <div className="page-shell">
+        <main className="container narrow">
+          <section className="card hero-card">
+            <Hero />
+            <h1>Confirm your email</h1>
+            <EmailCodeForm email={confirmEmailFor} onVerified={() => navigateTo("/admin")} />
+            <p className="auth-switch-text">
+              <button type="button" className="text-link text-link-button" onClick={() => setConfirmEmailFor("")}>
+                Back to sign in
+              </button>
+            </p>
+          </section>
+        </main>
+      </div>
+    );
   }
 
   return (
